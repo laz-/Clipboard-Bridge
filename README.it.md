@@ -405,6 +405,59 @@ Avvia l'installer dalla cartella del repository come utente normale. Troverai
 immagini e PDF, installa Pillow e Poppler.
 Inserisci eventuali credenziali in **Connection settings**: restano in memoria.
 
+### Client da riga di comando (qualsiasi sistema)
+
+`cb_cli.py` è un'interfaccia da riga di comando sopra lo stesso codice di trasporto del
+client desktop Linux (`clipboard_linux_transport.py`), quindi va eseguito da una copia di
+questo repository. Richiede solo Python 3 e la sua libreria standard: niente Tkinter, schermo
+o utilità per gli appunti, quindi funziona su macchine senza interfaccia grafica e via SSH.
+I suoi test lo eseguono contro il vero server indipendente su runner CI Linux, Windows e
+macOS. Si usa a richiesta: non c'è sincronizzazione in background; il testo si passa con
+pipe (`pbcopy`/`xclip`/`clip` a scelta).
+
+```bash
+export CB_URL=https://clip.example.com          # indirizzo base, senza percorso
+export CB_TOKEN_FILE=~/.config/clipboard-bridge/token   # oppure CB_TOKEN; vedi sotto
+python3 cb_cli.py push -t "testo"       # invia testo; vale anche `echo ciao | python3 cb_cli.py push`
+python3 cb_cli.py push foto.jpg         # un file; più file vengono inviati come un solo gruppo
+python3 cb_cli.py pull                  # elemento più recente: testo su stdout, file salvati col nome
+python3 cb_cli.py ls                    # cronologia; poi `pull ID` o `rm ID` (`rm --all`)
+# alias: send/put = push, receive/get = pull, list = ls
+```
+
+In Windows PowerShell usa `py` e `$env:`; i nomi dei file ricevuti vengono resi validi per Windows:
+
+```powershell
+$env:CB_URL = "https://clip.example.com"
+$env:CB_TOKEN_FILE = "$HOME\.config\clipboard-bridge\token"   # vanno bene UTF-8 e l'UTF-16 di PowerShell
+py cb_cli.py push -t "testo"
+```
+
+Le credenziali arrivano dall'ambiente, mai dagli argomenti: `CB_TOKEN` o `CB_TOKEN_FILE`
+per lo spazio condiviso (inviato come `X-Auth-Token`), oppure `CB_USER` con `CB_PASSWORD`
+o `CB_PASSWORD_FILE` per un account (inviati come `X-Clipboard-User` e
+`X-Clipboard-Password`). Il file del token può contenere una sola riga oppure essere un
+file `.env` con `CLIPBOARD_TOKEN=` o `API_TOKEN=`. Il client avvisa prima di inviare le
+credenziali in HTTP semplice verso un indirizzo non locale. I nomi dei file scaricati
+sono ridotti al solo nome e un file esistente viene sostituito solo con `-f`.
+
+
+**Installazione come comando (`cb`, anche `cb-cli`).** Il repository è un piccolo pacchetto
+Python senza dipendenze, quindi [`uv`](https://docs.astral.sh/uv/) può eseguirlo o installarlo:
+
+```bash
+# una tantum, direttamente da git (usa un tag o un commit, non il nome di un ramo)
+uvx --from git+https://github.com/OWNER/Clipboard-Bridge@REF cb ls
+
+# installa `cb` nel PATH
+uv tool install git+https://github.com/OWNER/Clipboard-Bridge@REF
+
+# oppure porta un wheel su una macchina senza accesso a GitHub
+uv build --wheel                       # crea dist/cb_cli-<versione>-py3-none-any.whl
+scp dist/cb_cli-*.whl HOST:
+ssh HOST uv tool install ./cb_cli-*.whl
+```
+
 ## Server indipendente
 
 **Immagine Docker stabile:** `ghcr.io/mattboxx/clipboard-bridge-server:1.0.14`
@@ -642,6 +695,7 @@ Non committare credenziali, clipboard personali, chiavi Android o output di buil
 |---|---|
 | `clipboard_bridge_windows.py` | Client Windows e server integrato |
 | `clipboard_bridge-Server.py` | Server Flask indipendente e pagina web |
+| `cb_cli.py` | Client da riga di comando (puro Python) |
 | `clipboard_text.py` | Conversione Unicode/RTF condivisa; necessaria accanto agli script Python |
 | `clipboard_storage.py` | Lettura protetta della cronologia e scrittura atomica; necessario accanto agli script Python |
 | `android/` | Sorgenti Android e file di compilazione |

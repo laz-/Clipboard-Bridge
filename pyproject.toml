@@ -1,0 +1,23 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "cb-cli"
+dynamic = ["version"]
+description = "Command-line client for Clipboard Bridge: send and receive clipboard items from a terminal"
+readme = "CLI.md"
+requires-python = ">=3.10"
+license = "GPL-3.0-only"
+license-files = ["LICENSE"]
+dependencies = []
+
+[project.scripts]
+cb = "cb_cli:main"
+cb-cli = "cb_cli:main"
+
+[tool.setuptools]
+py-modules = ["cb_cli", "clipboard_linux_transport", "clipboard_setup"]
+
+[tool.setuptools.dynamic]
+version = { attr = "cb_cli.__version__" }

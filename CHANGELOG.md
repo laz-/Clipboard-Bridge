@@ -4,7 +4,10 @@ All notable user-facing changes are documented here.
 
 ## Unreleased
 
-No pending release changes.
+- Add `cb_cli.py`, a command-line front end over the shared transport code (standard library only,
+  no GUI needed) for Linux, macOS and Windows terminals and headless machines: send text, files and file groups, receive the newest item, list history
+  and delete items for the shared space or an account. Credentials are read from the
+  environment or files. No server, API, Android, Windows or Shortcut change.
 
 ## Server 1.0.14 - 2026-11-17
 

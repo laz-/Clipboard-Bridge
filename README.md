@@ -395,6 +395,58 @@ provided by `python3-tkinter`; on Arch, install `tk` alongside Python.
 For source installs, image/PDF previews use Pillow and Poppler.
 Use **Connection settings** for optional credentials; they are kept in memory.
 
+### Command-line client (any OS)
+
+`cb_cli.py` is a command-line front end over the same transport code the Linux desktop
+client uses (`clipboard_linux_transport.py`), so run it from a checkout of this repository.
+It needs only Python 3 and its standard library: no Tkinter, display or clipboard utility,
+so it works on headless machines and over SSH. Its tests run it against the real standalone
+server on Linux, Windows and macOS CI runners. It is user-triggered: there is no background
+sync, and you pipe text in and out (`pbcopy`/`xclip`/`clip` are up to you).
+
+```bash
+export CB_URL=https://clip.example.com          # base address, no path
+export CB_TOKEN_FILE=~/.config/clipboard-bridge/token   # or CB_TOKEN; see below
+python3 cb_cli.py push -t "text"        # send text; `echo hi | python3 cb_cli.py push` also works
+python3 cb_cli.py push photo.jpg        # one file; several files are sent as one bundle
+python3 cb_cli.py pull                  # newest item: text to stdout, files saved by name
+python3 cb_cli.py ls                    # history; then `pull ID` or `rm ID` (`rm --all`)
+# aliases: send/put = push, receive/get = pull, list = ls
+```
+
+On Windows PowerShell use `py` and `$env:`; received file names are made valid for Windows:
+
+```powershell
+$env:CB_URL = "https://clip.example.com"
+$env:CB_TOKEN_FILE = "$HOME\.config\clipboard-bridge\token"   # UTF-8 or PowerShell's UTF-16 both work
+py cb_cli.py push -t "text"
+```
+
+Credentials come from the environment, never from arguments: `CB_TOKEN` or
+`CB_TOKEN_FILE` for the shared space (sent as `X-Auth-Token`), or `CB_USER` with
+`CB_PASSWORD` or `CB_PASSWORD_FILE` for an account (sent as `X-Clipboard-User` and
+`X-Clipboard-Password`). A token file may be a one-line file or a `.env` file containing
+`CLIPBOARD_TOKEN=` or `API_TOKEN=`. The client warns before sending credentials over
+plain HTTP to a non-loopback address. Download names are reduced to a file name, and an
+existing file is only replaced with `-f`.
+
+
+**Install as a command (`cb`, also `cb-cli`).** The repository is a tiny Python package with no
+dependencies, so [`uv`](https://docs.astral.sh/uv/) can run or install it:
+
+```bash
+# one-shot, straight from git (pin a tag or commit instead of a branch name)
+uvx --from git+https://github.com/OWNER/Clipboard-Bridge@REF cb ls
+
+# install `cb` on PATH
+uv tool install git+https://github.com/OWNER/Clipboard-Bridge@REF
+
+# or ship a wheel to a machine with no access to GitHub
+uv build --wheel                       # writes dist/cb_cli-<version>-py3-none-any.whl
+scp dist/cb_cli-*.whl HOST:
+ssh HOST uv tool install ./cb_cli-*.whl
+```
+
 ## Standalone server
 
 **Stable Docker image:** `ghcr.io/mattboxx/clipboard-bridge-server:1.0.14`
@@ -628,6 +680,7 @@ Never commit credentials, clipboard data, Android signing keys or local build ou
 |---|---|
 | `clipboard_bridge_windows.py` | Windows client and built-in server |
 | `clipboard_bridge-Server.py` | Standalone Flask server and web interface |
+| `cb_cli.py` | Command-line client (pure Python) |
 | `clipboard_text.py` | Shared Unicode/RTF conversion; keep alongside either Python script |
 | `clipboard_storage.py` | Shared fail-safe history reads and atomic index writes; keep alongside either Python script |
 | `android/` | Android source and build files |

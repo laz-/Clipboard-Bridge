@@ -44,3 +44,4 @@ android/**/build/
 android/*.jks
 android/*.keystore
 android/keystore.properties
+*.egg-info/
