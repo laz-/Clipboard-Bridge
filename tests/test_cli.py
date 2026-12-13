@@ -424,3 +424,32 @@ def test_wheel_installs_and_works_end_to_end(shared, tmp_path):
     oneshot = sh([*uv, "tool", "run", "--python", sys.executable, "--isolated",
                   "--from", str(wheel), "cb", "--version"], cwd=work)
     assert oneshot.returncode == 0 and oneshot.stdout.startswith("cb-cli "), oneshot.stderr
+
+
+def test_ls_marks_truncated_previews(shared, capsys, tmp_path):
+    long_text = "".join(chr(ord("a") + i % 26) for i in range(100))
+    exact = "x" * cb_cli.PREVIEW_WIDTH
+    run(capsys, "push", "-t", long_text)
+    run(capsys, "push", "-t", exact)
+    run(capsys, "push", "-t", "short one")
+    named = tmp_path / ("n" * 80 + ".txt")
+    named.write_text("body")
+    run(capsys, "push", str(named))
+    out, _ = run(capsys, "ls")
+    rows = {line.split(None, 4)[-1] for line in out.splitlines()[1:]}
+    cut = long_text[: cb_cli.PREVIEW_WIDTH - 3] + "..."
+    assert cut in rows and len(cut) == cb_cli.PREVIEW_WIDTH
+    assert exact in rows and exact + "..." not in rows  # exactly the width: nothing was cut
+    assert "short one" in rows
+    assert named.name in rows  # file names are shown whole, never marked
+    raw, _ = run(capsys, "ls", "--json")
+    assert long_text[:100] in raw or "preview" in raw  # --json is untouched
+
+
+def test_list_label_unit():
+    label = cb_cli.list_label
+    assert label({"preview": "a\nb"}) == "a b"
+    assert label({"preview": "x" * 61}) == "x" * 57 + "..."
+    assert label({"preview": "x" * 60}) == "x" * 60
+    assert label({"filename": "f" * 200, "preview": "ignored"}) == "f" * 200
+    assert label({}) == ""

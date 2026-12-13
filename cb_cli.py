@@ -41,7 +41,7 @@ from urllib.parse import quote, unquote, urlsplit
 
 from clipboard_linux_transport import Connection
 
-__version__ = "0.1.0"
+__version__ = "0.1.1"
 
 TOKEN_KEYS = ("CLIPBOARD_TOKEN", "API_TOKEN")
 
@@ -223,6 +223,21 @@ def cmd_pull(c: Client, args: argparse.Namespace) -> None:
     print(f"saved {kind or 'file'} -> {dest} ({len(data)} bytes)", file=sys.stderr)
 
 
+PREVIEW_WIDTH = 60
+TRUNCATION_MARK = "..."  # ASCII: legacy Windows consoles cannot show an ellipsis character
+
+
+def list_label(item: dict[str, Any]) -> str:
+    """Name or one-line preview for `ls`; a cut preview ends with TRUNCATION_MARK (total width kept)."""
+    name = item.get("filename")
+    if name:
+        return str(name)
+    text = (item.get("preview") or "").replace("\n", " ")
+    if len(text) <= PREVIEW_WIDTH:
+        return text
+    return text[: PREVIEW_WIDTH - len(TRUNCATION_MARK)] + TRUNCATION_MARK
+
+
 def cmd_ls(c: Client, args: argparse.Namespace) -> None:
     page: dict[str, Any] = c.call("history", args.n)
     if args.json:
@@ -234,9 +249,8 @@ def cmd_ls(c: Client, args: argparse.Namespace) -> None:
         return
     print(f"{'ID':<12}  {'TIME':<19}  {'TYPE':<6} {'SIZE':>8}  NAME/PREVIEW")
     for it in items:
-        label = it.get("filename") or (it.get("preview") or "").replace("\n", " ")[:60]
         print(f"{it['id']:<12}  {str(it.get('timestamp', ''))[:19]:<19}  "
-              f"{it['type']:<6} {it.get('size') or '':>8}  {label}")
+              f"{it['type']:<6} {it.get('size') or '':>8}  {list_label(it)}")
 
 
 def cmd_rm(c: Client, args: argparse.Namespace) -> None:
