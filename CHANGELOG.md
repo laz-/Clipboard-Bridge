@@ -4,7 +4,75 @@ All notable user-facing changes are documented here.
 
 ## Unreleased
 
-No pending release changes.
+- Add `cb_cli.py`, a command-line front end over the shared transport code (standard library only,
+  no GUI needed) for Linux, macOS and Windows terminals and headless machines: send text, files and file groups, receive the newest item, list history
+  and delete items for the shared space or an account. Credentials are read from the
+  environment or files. No server, API, Android, Windows or Shortcut change.
+
+## Server 1.0.14 - 2026-11-17
+
+- **Connect your devices** shows the Send and Receive Shortcuts as two large QR
+  codes: scan them with the iPhone camera and tap **Add Shortcut**. On the iPhone
+  itself, tap a code instead. They replace the links to the `.shortcut` files.
+- The Apple steps say that both Shortcuts ask for their server URL while they are
+  added, and that Send already appears in the Share Sheet.
+- The Shortcuts are named Send Clipboard and Receive Clipboard across the server,
+  website, READMEs and guide; the signed files keep their file names.
+- Existing accounts, history, tokens, header authentication and the `/data`
+  volume remain compatible.
+
+## Server 1.0.13 - 2026-11-17
+
+- On iPhone Safari, the web pages keep the header and settings clear of the
+  status bar and keep notifications above the bottom toolbar.
+- When signed in to an account, the **Connect your devices** page shows the
+  Send, Receive and multi-file URLs with that account's username and password
+  already URL-encoded, ready to paste into the Shortcuts. Anonymous visitors and
+  the shared space never see credentials; signed-out visitors get a sign-in link.
+  This reverses the 1.0.12 choice to omit passwords from these URLs.
+- The Apple setup steps link directly to the signed Send and Receive Shortcuts.
+- Existing accounts, history, tokens, header authentication and the `/data`
+  volume remain compatible.
+
+## iPhone Shortcuts 2026.11.17
+
+- The signed **Load Clipboard** Shortcut runs from the Share Sheet and uses the
+  current clipboard when started without input (Control Center, Siri, search).
+- A shared link that is a single `http://` or `https://` address is sent as text,
+  not as the downloaded page.
+- The server address is requested while importing the Shortcut.
+- No change to Windows 2.0.22, Android, Ubuntu, Docker or the App Store catalog.
+- The website, README files, guide and server setup page now download both
+  Shortcuts directly from the repository's `Iphone Shortcuts` folder, so a
+  newly committed export is offered without a separate release.
+- **Download Clipboard** (Receive) now copies a received link as text instead
+  of the downloaded page.
+- **Download Clipboard** (Receive) also asks for the server URL while it is added,
+  like Send, so it no longer needs editing by hand.
+- Both READMEs offer one-tap iCloud links for the two Shortcuts, with setup
+  steps; the signed files remain available as a fallback.
+
+## Windows 2.0.22 - 2026-11-09
+
+- Choose where received files are saved in **Settings > General**. Restore the
+  default Downloads folder at any time; previously saved files are not moved.
+- In Windows **Server mode**, configure the upload limit (1–1024 MiB) and the
+  upload inactivity timeout (30–300 seconds) in **Settings > Connection**.
+  The size limit also applies after ZIP expansion.
+- Keep the existing defaults of 256 MiB and 30 seconds. Larger uploads can use
+  more memory. The Docker server limit and the signed Apple Shortcuts are unchanged.
+- Allow longer read waits for Windows file transfers without extending the
+  connection timeout. No change to text or metadata timeouts.
+
+The transfer settings were inspired by [SuperS-1's contribution](https://github.com/SuperS-1/Clipboard-Bridge/commit/cc0fe9546e9dd15a3fe612d15751b39a7fb6b6db).
+
+## Linux 0.1.0-preview.1
+
+- First Ubuntu desktop beta, installable from an architecture-independent .deb.
+- Connect to the Docker server or Windows host. Send and receive text, photos
+  and grouped files, search history, preview items and open downloaded files.
+- Optional automatic text sync and commands for desktop keyboard shortcuts.
+- No change to stable Windows, Android, Docker, App Store or Apple downloads.
 
 ## Server 1.0.12 - 2026-11-06
 

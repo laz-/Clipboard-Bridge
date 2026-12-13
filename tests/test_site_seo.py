@@ -253,7 +253,7 @@ def test_apple_visual_steps_have_sources_translations_and_fallbacks(filename):
                 if a.get("class") == "apple-shot" and a["href"].startswith("https://support.apple.com/")]) == 2
     visible = " ".join(page.texts)
     assert "Apple" in visible and "iOS 26" in visible
-    assert "Load Clipboard" in visible and "Download Clipboard" in visible
+    assert "Send Clipboard" in visible and "Receive Clipboard" in visible
     assert "Mostra in Condivisione" in visible or "Show in Share Sheet" in visible
 
 
@@ -444,3 +444,10 @@ def test_indexnow_does_not_submit_when_live_key_differs(monkeypatch):
     with pytest.raises(ValueError, match="live key"):
         notifier.submit(notifier.build_payload())
     assert len(calls) == 1
+
+
+def test_phone_navigation_does_not_float_over_the_cover():
+    css = (DOCS / "bridge-ui.css").read_text(encoding="utf-8")
+    assert "@media(max-width:650px){nav{position:relative;top:auto;margin-top:8px}" in css
+    # The phone rule must come after the sticky desktop rules so it wins the cascade.
+    assert css.rindex("nav{position:relative") > css.rindex("nav{top:")

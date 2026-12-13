@@ -11,7 +11,7 @@ with yourself. Sometimes a manual file-transfer tool is all you need. If you als
 want one retained latest item and a history on a host you control, this tutorial
 shows a different workflow using Clipboard Bridge.
 
-I maintain the project; it is MIT-licensed. AI assistants have been used substantially
+I maintain the project; it is GPLv3-licensed. AI assistants have been used substantially
 for implementation, tests and documentation, including preparing this article.
 
 ## Start with a host, not a cloud account
@@ -50,9 +50,9 @@ and the mobile clients. Left-clicking the tray icon opens History. Its default
 ## 2. Connect iPhone or iPad with two Shortcuts
 
 Download the signed
-[Load Clipboard](https://github.com/Mattboxx/Clipboard-Bridge/releases/download/2.0.21/iPhone.Load.Clipboard.shortcut)
+[Load Clipboard](https://github.com/Mattboxx/Clipboard-Bridge/raw/main/Iphone%20Shortcuts/Load%20Clipboard.shortcut)
 and
-[Download Clipboard](https://github.com/Mattboxx/Clipboard-Bridge/releases/download/2.0.21/iPhone.Download.Clipboard.shortcut)
+[Download Clipboard](https://github.com/Mattboxx/Clipboard-Bridge/raw/main/Iphone%20Shortcuts/Download%20Clipboard.shortcut)
 files on your iPhone and add them to Apple's Shortcuts app.
 
 Edit the Get Contents of URL action in each Shortcut:
@@ -133,7 +133,7 @@ folder:
 ```yaml
 services:
   clipboard-bridge:
-    image: ghcr.io/mattboxx/clipboard-bridge-server:1.0.12
+    image: ghcr.io/mattboxx/clipboard-bridge-server:1.0.14
     restart: unless-stopped
     ports:
       - "5088:5088"

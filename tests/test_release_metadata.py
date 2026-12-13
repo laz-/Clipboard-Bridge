@@ -2,6 +2,7 @@ import importlib.util
 import re
 from html.parser import HTMLParser
 from pathlib import Path
+from urllib.parse import quote, unquote
 
 import pytest
 from packaging.requirements import Requirement
@@ -17,6 +18,44 @@ def load_release_metadata():
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
     return module
+
+
+SHORTCUT_RAW = "https://github.com/Mattboxx/Clipboard-Bridge/raw/main/"
+SHORTCUT_LINKS = tuple(SHORTCUT_RAW + quote(f"Iphone Shortcuts/{name}.shortcut")
+                       for name in ("Load Clipboard", "Download Clipboard"))
+
+
+def test_shortcut_downloads_point_to_the_signed_exports_in_the_repository():
+    for link in SHORTCUT_LINKS:
+        exported = ROOT / unquote(link[len(SHORTCUT_RAW):])
+        assert exported.is_file() and exported.read_bytes().startswith(b"AEA1"), link
+    for filename in ("README.md", "README.it.md", "GUIDE.md"):
+        text = (ROOT / filename).read_text(encoding="utf-8").replace('"\n                "', "")
+        for link in SHORTCUT_LINKS:
+            assert link in text, (filename, link)
+        assert "iPhone.Load.Clipboard.shortcut" not in text, filename
+
+
+def test_readmes_offer_the_same_icloud_shortcut_links_with_setup_steps():
+    links = {}
+    for filename, heading in (("README.md", "### Add the iPhone Shortcuts"),
+                              ("README.it.md", "### Aggiungi i Comandi Rapidi iPhone")):
+        text = (ROOT / filename).read_text(encoding="utf-8")
+        assert heading in text
+        found = re.findall(r"https://www\.icloud\.com/shortcuts/[0-9a-f]{32}", text)
+        assert len(set(found)) == 2, filename
+        assert text.index(heading) < text.index("## Start here" if filename == "README.md" else "## Da dove iniziare")
+        links[filename] = set(found)
+    assert links["README.md"] == links["README.it.md"]
+    for page in ("index.html", "tutorial.html", "tutorial.it.html",
+                 "windows-iphone-clipboard.html", "apple-android-clipboard.html"):
+        html = (ROOT / "docs" / page).read_text(encoding="utf-8")
+        for link in links["README.md"]:
+            assert f'href="{link}"' in html, (page, link)
+        assert '.shortcut"' not in html, page
+    server = (ROOT / "clipboard_bridge-Server.py").read_text(encoding="utf-8")
+    assert set(re.findall(r"https://www\.icloud\.com/shortcuts/[0-9a-f]{32}", server)) == links["README.md"]
+    assert "Iphone%20Shortcuts" not in server
 
 
 def test_current_component_versions_match_docs_and_catalog_mirror():
@@ -43,7 +82,7 @@ def test_release_metadata_is_consistent():
     metadata = load_release_metadata()
     version = metadata.current_version()
 
-    assert version == "2.0.21"
+    assert version == "2.0.22"
     metadata.validate(version)
 
 
@@ -132,12 +171,23 @@ def test_docker_context_is_an_explicit_server_only_allowlist():
     assert set(rules[1:]) == {
         "!Dockerfile", "!requirements-server.txt", "!clipboard_bridge-Server.py",
         "!clipboard_text.py", "!clipboard_storage.py", "!server_web_strings.json", "!LICENSE",
-        "!clipboard_setup.py",
+        "!clipboard_setup.py", "!LICENSE-MIT-legacy.txt", "!THIRD_PARTY_NOTICES.md",
     }
     dockerfile = (ROOT / "Dockerfile").read_text()
     assert "COPY clipboard_text.py ." in dockerfile and "COPY LICENSE ." in dockerfile
     assert "COPY clipboard_storage.py ." in dockerfile
     assert "COPY server_web_strings.json ." in dockerfile
+    assert "COPY LICENSE-MIT-legacy.txt THIRD_PARTY_NOTICES.md ./" in dockerfile
+
+
+def test_container_license_metadata_matches_project_license():
+    assert "GNU GENERAL PUBLIC LICENSE" in (ROOT / "LICENSE").read_text(encoding="utf-8")
+    assert 'org.opencontainers.image.licenses="GPL-3.0-only"' in (
+        ROOT / "Dockerfile"
+    ).read_text()
+    assert "org.opencontainers.image.licenses=GPL-3.0-only" in (
+        ROOT / ".github/workflows/container.yml"
+    ).read_text()
 
 
 def test_installer_supports_native_arm64_without_changing_app_identity():
@@ -234,6 +284,7 @@ def test_website_local_images_and_device_downloads_exist():
             super().__init__()
             self.images = []
             self.downloads = set()
+            self.shortcuts = set()
             self.main_ids = []
 
         def handle_starttag(self, tag, attrs):
@@ -243,6 +294,8 @@ def test_website_local_images_and_device_downloads_exist():
                 assert "alt" in values
             if tag == "a" and "/releases/download/" in values.get("href", ""):
                 self.downloads.add(values["href"].rsplit("/", 1)[1])
+            if tag == "a" and values.get("href", "").startswith(SHORTCUT_RAW):
+                self.shortcuts.add(values["href"])
             if tag == "main":
                 self.main_ids.append(values.get("id"))
 
@@ -262,7 +315,8 @@ def test_website_local_images_and_device_downloads_exist():
     for architecture in ("x64", "arm64"):
         assert f"Clipboard.Bridge.Portable.Windows.{architecture}.V{version}.exe" in assets.downloads
         assert f"Clipboard.Bridge_windows_client_and_server_setup_{architecture}_V{version}.exe" in assets.downloads
-    assert {"iPhone.Load.Clipboard.shortcut", "iPhone.Download.Clipboard.shortcut"} <= assets.downloads
+    # The website offers only the one-tap iCloud links, never the raw signed files.
+    assert assets.shortcuts == set()
     assert "Clipboard.Bridge.Android.universal.V1.0.0-beta.12.apk" in assets.downloads
     assert (ROOT / "docs/assets/icons/LICENSE").is_file()
 
@@ -326,3 +380,19 @@ def test_python_sources_are_developer_only_not_release_downloads():
     attachments = build.split("echo [4/5]", 1)[1]
     assert 'scripts\\prepare_release_assets.py --version "%VERSION%"' in attachments
     assert not re.search(r"(?im)^copy\s+.*\.py(?:\s|\")", attachments)
+
+
+def test_static_shortcut_qr_codes_match_the_icloud_links():
+    spec = importlib.util.spec_from_file_location("make_shortcut_qr", ROOT / "scripts/make_shortcut_qr.py")
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    links = module.shortcut_links()
+    assert set(links) == {"dl_send", "dl_recv"}
+    for label, url in links.items():
+        path = module.QR_DIR / module.NAMES[label]
+        # Regenerate with scripts/make_shortcut_qr.py after changing an iCloud link.
+        assert path.read_bytes() == module.render(url), path.name
+        relative = "docs/assets/qr/" + path.name
+        for readme in ("README.md", "README.it.md"):
+            assert f'<img src="{relative}"' in (ROOT / readme).read_text(encoding="utf-8")
+        assert f'<img src="assets/qr/{path.name}"' in (ROOT / "docs/index.html").read_text(encoding="utf-8")

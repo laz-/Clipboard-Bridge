@@ -24,7 +24,8 @@ configurazione non devi riaprire l'editor di Comandi Rapidi a ogni trasferimento
 
 [Sito web](https://mattboxx.github.io/Clipboard-Bridge/) |
 [Download](#download) | [Demo desktop](#desktop-in-azione) | [Da dove iniziare](#da-dove-iniziare) |
-[Guida completa](GUIDE.md) | [Sviluppatori](#sviluppatori)
+[Guida completa](GUIDE.md) | [Sviluppatori](#sviluppatori) |
+[Proponi una funzionalità](https://github.com/Mattboxx/Clipboard-Bridge/issues/new?template=feature_request.yml)
 
 Prima configurazione? Segui il [tutorial passo passo](https://mattboxx.github.io/Clipboard-Bridge/tutorial.it.html).
 
@@ -32,7 +33,7 @@ Guide specifiche in inglese: [clipboard tra Windows e iPhone](https://mattboxx.g
 e [clipboard tra dispositivi Apple e Android](https://mattboxx.github.io/Clipboard-Bridge/apple-android-clipboard.html).
 
 [![Test](https://github.com/Mattboxx/Clipboard-Bridge/actions/workflows/validate.yml/badge.svg)](https://github.com/Mattboxx/Clipboard-Bridge/actions/workflows/validate.yml)
-[![Licenza MIT](https://img.shields.io/badge/licenza-MIT-555)](LICENSE)
+[![Licenza GPLv3](https://img.shields.io/badge/licenza-GPLv3-555)](LICENSE)
 
 ## Desktop in azione
 
@@ -81,16 +82,55 @@ Windows gestisce gli stessi contenuti senza Docker o un computer separato.
 
 ## Download
 
-**Versioni attuali:** Windows 2.0.21 | Android 1.0.0-beta.12 | Server 1.0.12
+**Versioni attuali:** Windows 2.0.22 | Android 1.0.0-beta.12 | Server 1.0.14
+
+In Windows puoi scegliere la cartella dei file ricevuti in **Impostazioni > Generale**.
+In modalità Server puoi impostare fino a 1024 MiB per upload e fino a 300 secondi
+di inattività in **Connessione**. Il limite del server Docker rimane indipendente.
 
 | Il tuo dispositivo | Download pronti all'uso |
 |---|---|
-| **Windows 10/11, Intel o AMD (x64)** | [Installer](https://github.com/Mattboxx/Clipboard-Bridge/releases/download/2.0.21/Clipboard.Bridge_windows_client_and_server_setup_x64_V2.0.21.exe) oppure [EXE portable](https://github.com/Mattboxx/Clipboard-Bridge/releases/download/2.0.21/Clipboard.Bridge.Portable.Windows.x64.V2.0.21.exe) |
-| **Windows 11 ARM, ad esempio PC Snapdragon** | [Installer ARM64 nativo](https://github.com/Mattboxx/Clipboard-Bridge/releases/download/2.0.21/Clipboard.Bridge_windows_client_and_server_setup_arm64_V2.0.21.exe) oppure [EXE portable ARM64 nativo](https://github.com/Mattboxx/Clipboard-Bridge/releases/download/2.0.21/Clipboard.Bridge.Portable.Windows.arm64.V2.0.21.exe) |
+| **Windows 10/11, Intel o AMD (x64)** | [Installer](https://github.com/Mattboxx/Clipboard-Bridge/releases/download/2.0.22/Clipboard.Bridge_windows_client_and_server_setup_x64_V2.0.22.exe) oppure [EXE portable](https://github.com/Mattboxx/Clipboard-Bridge/releases/download/2.0.22/Clipboard.Bridge.Portable.Windows.x64.V2.0.22.exe) |
+| **Windows 11 ARM, ad esempio PC Snapdragon** | [Installer ARM64 nativo](https://github.com/Mattboxx/Clipboard-Bridge/releases/download/2.0.22/Clipboard.Bridge_windows_client_and_server_setup_arm64_V2.0.22.exe) oppure [EXE portable ARM64 nativo](https://github.com/Mattboxx/Clipboard-Bridge/releases/download/2.0.22/Clipboard.Bridge.Portable.Windows.arm64.V2.0.22.exe) |
 | **Android 10 o successivo** | [APK Android](https://github.com/Mattboxx/Clipboard-Bridge/releases/download/android-v1.0.0-beta.12/Clipboard.Bridge.Android.universal.V1.0.0-beta.12.apk), attualmente una beta pubblica |
-| **iPhone e iPad** | [Comando per inviare](https://github.com/Mattboxx/Clipboard-Bridge/releases/download/2.0.21/iPhone.Load.Clipboard.shortcut) e [comando per ricevere](https://github.com/Mattboxx/Clipboard-Bridge/releases/download/2.0.21/iPhone.Download.Clipboard.shortcut) |
+| **iPhone e iPad** | **[Aggiungi Send Clipboard](https://www.icloud.com/shortcuts/586c96eee2724bac9417804e1538ef12)** e **[Aggiungi Receive Clipboard](https://www.icloud.com/shortcuts/26a8fd90afde44c2a2771ec0c90d9090)**: un tocco nell'app Comandi Rapidi ([configurazione](#aggiungi-i-comandi-rapidi-iphone)). File firmati: [Invia](https://github.com/Mattboxx/Clipboard-Bridge/raw/main/Iphone%20Shortcuts/Load%20Clipboard.shortcut) · [Ricevi](https://github.com/Mattboxx/Clipboard-Bridge/raw/main/Iphone%20Shortcuts/Download%20Clipboard.shortcut) |
 | **Mac** | [Guida ai Comandi Rapidi](GUIDE.md#mac-compatibility); nessuna app Mac nativa |
 | **NAS o home server** | [Installazione dagli store](https://github.com/Mattboxx/Clipboard-Bridge-AppStore#readme) oppure [configurazione Docker](#server-indipendente) |
+
+### Aggiungi i Comandi Rapidi iPhone
+
+Apri questi link **dall'iPhone o dall'iPad**. Ognuno apre l'app Comandi Rapidi di Apple
+con il pulsante **Aggiungi comando rapido**. Non serve installare altro.
+
+| Comando | Installazione con un tocco | Cosa fa |
+|---|---|---|
+| **Send Clipboard** | **[Aggiungi Send Clipboard](https://www.icloud.com/shortcuts/586c96eee2724bac9417804e1538ef12)** | Invia gli appunti, oppure la foto, il file o il link che condividi |
+| **Receive Clipboard** | **[Aggiungi Receive Clipboard](https://www.icloud.com/shortcuts/26a8fd90afde44c2a2771ec0c90d9090)** | Copia l'elemento più recente dal tuo server |
+
+Sei al computer? Inquadra questi codici con l'app Fotocamera dell'iPhone e tocca il link che compare:
+
+| Send Clipboard | Receive Clipboard |
+|:---:|:---:|
+| <img src="docs/assets/qr/send-clipboard.svg" width="164" alt="Codice QR che apre Aggiungi Send Clipboard"> | <img src="docs/assets/qr/receive-clipboard.svg" width="164" alt="Codice QR che apre Aggiungi Receive Clipboard"> |
+
+1. Tocca **Aggiungi Send Clipboard**, poi **Aggiungi comando rapido**. Quando chiede
+   l'indirizzo del server, sostituisci tutto l'esempio con l'indirizzo del tuo host
+   seguito da `/clipboard`, ad esempio `http://IP_SERVER:5088/clipboard`.
+2. Tocca **Aggiungi Receive Clipboard**, poi **Aggiungi comando rapido**. Quando chiede
+   l'URL del server, sostituisci tutto l'esempio con l'indirizzo del tuo host seguito da
+   `/clipboard/latest/raw`, ad esempio `http://IP_SERVER:5088/clipboard/latest/raw`.
+   Includi la porta.
+3. Usi un account separato sul server Docker? Accedi alla sua pagina web e apri
+   **Collega i tuoi dispositivi**: copia i due URL mostrati, che contengono già nome
+   utente e password.
+4. Aggiungili entrambi in **Centro di Controllo > + > Aggiungi un controllo > Comando
+   rapido**. Send compare anche nel menu Condividi delle altre app.
+5. Prova una volta: invia un breve testo dall'iPhone e ricevilo su un altro dispositivo,
+   poi fai il contrario.
+
+Se un link iCloud non si apre, scarica invece i file firmati:
+[Invia](https://github.com/Mattboxx/Clipboard-Bridge/raw/main/Iphone%20Shortcuts/Load%20Clipboard.shortcut) · [Ricevi](https://github.com/Mattboxx/Clipboard-Bridge/raw/main/Iphone%20Shortcuts/Download%20Clipboard.shortcut).
+Quando i comandi vengono aggiornati, elimina quelli vecchi e aggiungili di nuovo da questi link.
 
 L'installer è l'opzione Windows più semplice. L'EXE portable non richiede installazione.
 Entrambi salvano impostazioni e cronologia nella cartella dell'utente e le mantengono
@@ -111,7 +151,7 @@ le due architetture condividono le impostazioni.
 > Defender o Smart App Control potrebbero bloccarli. Leggi [CODE_SIGNING.md](CODE_SIGNING.md);
 > non disattivare la protezione Windows per aggirare un avviso.
 
-File, checksum e note sono nella [release 2.0.21](https://github.com/Mattboxx/Clipboard-Bridge/releases/tag/2.0.21).
+File, checksum e note sono nella [release 2.0.22](https://github.com/Mattboxx/Clipboard-Bridge/releases/tag/2.0.22).
 Sono incluse anteprime immagini/PDF e versioni ARM64 native. Le modifiche complete
 sono nel [CHANGELOG.md](CHANGELOG.md); Android e server hanno versioni indipendenti.
 
@@ -281,18 +321,19 @@ Gli aggiornamenti firmati con la stessa chiave mantengono la configurazione.
 
 ### iPhone e iPad
 
-Due Comandi rapidi gestiscono ogni tipo di contenuto: **Load Clipboard** invia,
-**Download Clipboard** riceve. Aggiungili al Centro di Controllo iPhone per accedervi rapidamente.
+Due Comandi rapidi gestiscono ogni tipo di contenuto: **Send Clipboard** invia,
+**Receive Clipboard** riceve. Aggiungili al Centro di Controllo iPhone per accedervi rapidamente.
 
 <details>
 <summary>URL, account, foto e condivisione di più file</summary>
 
 Sostituisci `IP_SERVER` con l'indirizzo del server; usa la porta configurata se diversa da `5088`.
+Entrambi i comandi chiedono il loro URL mentre li aggiungi.
 
 | Comando rapido | Richiesta | URL dello spazio condiviso |
 |---|---|---|
-| Load Clipboard | `POST` | `http://IP_SERVER:5088/clipboard` |
-| Download Clipboard | `GET` | `http://IP_SERVER:5088/clipboard/latest/raw` |
+| Send Clipboard | `POST` | `http://IP_SERVER:5088/clipboard` |
+| Receive Clipboard | `GET` | `http://IP_SERVER:5088/clipboard/latest/raw` |
 
 Per un account isolato aggiungi le credenziali codificate per l'URL a **entrambi**:
 
@@ -301,14 +342,18 @@ http://IP_SERVER:5088/clipboard?user=alice&password=LA_TUA_PASSWORD_CODIFICATA
 http://IP_SERVER:5088/clipboard/latest/raw?user=alice&password=LA_TUA_PASSWORD_CODIFICATA
 ```
 
+Se accedi alla pagina web del server Docker con quell'account, **Collega i tuoi dispositivi**
+mostra entrambi gli URL già compilati e codificati: copiali così come sono.
+
 Per lo spazio condiviso protetto usa invece `?token=IL_TUO_TOKEN`. Senza protezione
 configurata usa gli URL semplici. **Token e account sono opzionali; le credenziali
 nell'URL sono in chiaro.** Il login web usa lo stesso account; il nome utente vuoto
 seleziona la clipboard generale.
 
-Abilita **Mostra nel foglio di condivisione** per inviare da Foto, File e altre app.
-Nel Centro di Controllo aggiungi un controllo **Comando rapido**, seleziona Load Clipboard
-e aggiungine un secondo per Download Clipboard.
+Send Clipboard compare già nel menu Condividi: invia la foto, il file o il link condiviso
+(un link come indirizzo), oppure gli appunti se avviato senza input.
+Nel Centro di Controllo aggiungi un controllo **Comando rapido**, seleziona Send Clipboard
+e aggiungine un secondo per Receive Clipboard.
 
 **Per gruppi di file ed estensioni insolite, applica dopo l'importazione dei file firmati
 le azioni nella [guida completa](GUIDE.md#51-send-clipboard-to-server).** Le esportazioni
@@ -334,9 +379,88 @@ Usa il flusso manuale di invio/ricezione in Comandi Rapidi, eventualmente con un
 iPhone distribuiti non sono stati collaudati su un Mac: se l'importazione non funziona,
 ricrea le stesse azioni. Vedi [Compatibilità Mac](GUIDE.md#mac-compatibility).
 
+### Client desktop Ubuntu in beta
+
+[Scarica il pacchetto .deb per Ubuntu](https://github.com/Mattboxx/Clipboard-Bridge/releases/download/linux-v0.1.0-preview.1/Clipboard.Bridge.Ubuntu.V0.1.0-preview.1.all.deb) |
+[Installazione e scorciatoie](GUIDE.md#ubuntu-desktop-beta)
+
+L'app grafica Python si collega al server Docker oppure a Windows in modalità
+Server. Supporta autosync opzionale del **testo**, scorciatoie, invio manuale
+di file e gruppi, ricerca nella cronologia e anteprime. È una prima beta:
+mancano tray, notifiche, sincronizzazione automatica dei file e server integrato.
+Le scorciatoie globali si impostano nelle preferenze del desktop Linux.
+
+Per installare da sorgente, usa Python 3.10+ con Tkinter e lo strumento per gli appunti della tua
+sessione. Su Debian/Ubuntu (usa `xclip` al posto di `wl-clipboard` per X11):
+
+```bash
+sudo apt install python3-tk wl-clipboard
+python3 scripts/linux/install.py
+```
+
+Avvia l'installer dalla cartella del repository come utente normale. Troverai
+**Clipboard Bridge** nel menu applicazioni. Per provarlo senza installazione:
+`python3 clipboard_bridge_linux.py`. Su Fedora Tkinter è fornito da
+`python3-tkinter`; su Arch installa `tk` insieme a Python. Per le anteprime di
+immagini e PDF, installa Pillow e Poppler.
+Inserisci eventuali credenziali in **Connection settings**: restano in memoria.
+
+### Client da riga di comando (qualsiasi sistema)
+
+`cb_cli.py` è un'interfaccia da riga di comando sopra lo stesso codice di trasporto del
+client desktop Linux (`clipboard_linux_transport.py`), quindi va eseguito da una copia di
+questo repository. Richiede solo Python 3 e la sua libreria standard: niente Tkinter, schermo
+o utilità per gli appunti, quindi funziona su macchine senza interfaccia grafica e via SSH.
+I suoi test lo eseguono contro il vero server indipendente su runner CI Linux, Windows e
+macOS. Si usa a richiesta: non c'è sincronizzazione in background; il testo si passa con
+pipe (`pbcopy`/`xclip`/`clip` a scelta).
+
+```bash
+export CB_URL=https://clip.example.com          # indirizzo base, senza percorso
+export CB_TOKEN_FILE=~/.config/clipboard-bridge/token   # oppure CB_TOKEN; vedi sotto
+python3 cb_cli.py push -t "testo"       # invia testo; vale anche `echo ciao | python3 cb_cli.py push`
+python3 cb_cli.py push foto.jpg         # un file; più file vengono inviati come un solo gruppo
+python3 cb_cli.py pull                  # elemento più recente: testo su stdout, file salvati col nome
+python3 cb_cli.py ls                    # cronologia; poi `pull ID` o `rm ID` (`rm --all`)
+# alias: send/put = push, receive/get = pull, list = ls
+```
+
+In Windows PowerShell usa `py` e `$env:`; i nomi dei file ricevuti vengono resi validi per Windows:
+
+```powershell
+$env:CB_URL = "https://clip.example.com"
+$env:CB_TOKEN_FILE = "$HOME\.config\clipboard-bridge\token"   # vanno bene UTF-8 e l'UTF-16 di PowerShell
+py cb_cli.py push -t "testo"
+```
+
+Le credenziali arrivano dall'ambiente, mai dagli argomenti: `CB_TOKEN` o `CB_TOKEN_FILE`
+per lo spazio condiviso (inviato come `X-Auth-Token`), oppure `CB_USER` con `CB_PASSWORD`
+o `CB_PASSWORD_FILE` per un account (inviati come `X-Clipboard-User` e
+`X-Clipboard-Password`). Il file del token può contenere una sola riga oppure essere un
+file `.env` con `CLIPBOARD_TOKEN=` o `API_TOKEN=`. Il client avvisa prima di inviare le
+credenziali in HTTP semplice verso un indirizzo non locale. I nomi dei file scaricati
+sono ridotti al solo nome e un file esistente viene sostituito solo con `-f`.
+
+
+**Installazione come comando (`cb`, anche `cb-cli`).** Il repository è un piccolo pacchetto
+Python senza dipendenze, quindi [`uv`](https://docs.astral.sh/uv/) può eseguirlo o installarlo:
+
+```bash
+# una tantum, direttamente da git (usa un tag o un commit, non il nome di un ramo)
+uvx --from git+https://github.com/OWNER/Clipboard-Bridge@REF cb ls
+
+# installa `cb` nel PATH
+uv tool install git+https://github.com/OWNER/Clipboard-Bridge@REF
+
+# oppure porta un wheel su una macchina senza accesso a GitHub
+uv build --wheel                       # crea dist/cb_cli-<versione>-py3-none-any.whl
+scp dist/cb_cli-*.whl HOST:
+ssh HOST uv tool install ./cb_cli-*.whl
+```
+
 ## Server indipendente
 
-**Immagine Docker stabile:** `ghcr.io/mattboxx/clipboard-bridge-server:1.0.12`
+**Immagine Docker stabile:** `ghcr.io/mattboxx/clipboard-bridge-server:1.0.14`
 
 La pagina web e l'accesso supportano **inglese, italiano, spagnolo, francese,
 tedesco, portoghese e cinese semplificato**. Scegli la lingua in **Impostazioni**:
@@ -555,7 +679,7 @@ rimuovono le voci vecchie.
 | Test server/metadati | Installa `requirements-server.txt` e `pytest`, poi `python -m pytest -q tests/test_server.py tests/test_clipboard_text.py tests/test_clipboard_storage.py tests/test_release_metadata.py` |
 | Test Windows | Installa `requirements-client.txt` e `pytest`, poi `python -m pytest -q tests/test_windows_client.py tests/test_clipboard_text.py tests/test_clipboard_storage.py` su Windows |
 | Coerenza della versione | `python scripts/release_metadata.py --check` |
-| Pacchetti Windows x64 | Workflow Actions **Build Windows x64**, oppure `scripts\windows\build_release.bat 2.0.21`; richiede Python x64 e Inno Setup |
+| Pacchetti Windows x64 | Workflow Actions **Build Windows x64**, oppure `scripts\windows\build_release.bat 2.0.22`; richiede Python x64 e Inno Setup |
 | Pacchetti Windows ARM64 | Workflow Actions **Build Windows ARM64**; runner nativo, test e verifica di eseguibile e installer |
 | Build Android | Java 17, Android SDK 35; [istruzioni Gradle e firma privata](android/README.md#build-from-source) |
 | Build Docker dai sorgenti | `docker build -t clipboard-bridge-server:dev .` |
@@ -571,6 +695,7 @@ Non committare credenziali, clipboard personali, chiavi Android o output di buil
 |---|---|
 | `clipboard_bridge_windows.py` | Client Windows e server integrato |
 | `clipboard_bridge-Server.py` | Server Flask indipendente e pagina web |
+| `cb_cli.py` | Client da riga di comando (puro Python) |
 | `clipboard_text.py` | Conversione Unicode/RTF condivisa; necessaria accanto agli script Python |
 | `clipboard_storage.py` | Lettura protetta della cronologia e scrittura atomica; necessario accanto agli script Python |
 | `android/` | Sorgenti Android e file di compilazione |
@@ -595,7 +720,9 @@ Non committare credenziali, clipboard personali, chiavi Android o output di buil
 [Guida completa](GUIDE.md) | [Guida Docker](DOCKER.md) | [Documentazione Android](android/README.md) |
 [Changelog](CHANGELOG.md) | [Sicurezza](SECURITY.md)
 
-Distribuito con [licenza MIT](LICENSE). Le licenze delle dipendenze sono descritte in
+Il codice sorgente attuale è distribuito con [licenza GNU GPL, solo versione 3](LICENSE).
+Le precedenti release MIT mantengono le [condizioni originali](LICENSE-MIT-legacy.txt).
+Le licenze delle dipendenze sono descritte in
 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
 
 ## Sostieni il progetto

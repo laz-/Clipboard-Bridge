@@ -102,7 +102,7 @@ You should see the Clipboard Bridge web page. If it doesn't load, see
 ## 4. Set up the Windows client
 
 ### Option A — Executable
-Download the installer or portable EXE from the GitHub Release. Choose **x64** for
+Download the installer or portable EXE from the [Clipboard Bridge 2.0.22 release](https://github.com/Mattboxx/Clipboard-Bridge/releases/tag/2.0.22). Choose **x64** for
 Intel/AMD PCs, or the native **ARM64** downloads for Windows 11 ARM devices, such as
 Snapdragon PCs and ARM-based Surface models. To identify your device, open **Settings >
 System > About > System type**. The ARM64 version has the same functions, including
@@ -111,7 +111,7 @@ image and PDF previews.
 Both architectures share settings and history. Quit Clipboard Bridge before switching
 architectures, then install the other package normally; do not delete your data folder.
 
-To rebuild x64 packages locally, run `scripts\windows\build_release.bat 2.0.21` (requires x64
+To rebuild x64 packages locally, run `scripts\windows\build_release.bat 2.0.22` (requires x64
 Python, PyInstaller and Inno Setup). Native ARM64 builds use the **Build Windows ARM64**
 GitHub Actions workflow; see [CONTRIBUTING.md](CONTRIBUTING.md#windows-release-builds).
 No personal configuration is embedded in any package.
@@ -159,7 +159,7 @@ and abandoned downloads are cleaned after seven days. Unfinished helpers are kep
 When Windows is hosting, the updater waits for graceful shutdown of active requests;
 it never force-closes the app. A failed handoff leaves the existing app available.
 
-> **Windows 11 security:** version 2.0.21 is currently unsigned, so Smart App Control can
+> **Windows 11 security:** version 2.0.22 is currently unsigned, so Smart App Control can
 > block both the installer and portable executable. There is no per-app exception for
 > Smart App Control. Trusted Authenticode signing is being prepared; see the
 > [code signing policy](CODE_SIGNING.md).
@@ -196,6 +196,14 @@ A clipboard icon appears in the system tray (bottom‑right). Right‑click it:
    previous settings intact. F12 is reserved by Windows and cannot be selected.
 
 ### Daily use
+
+In **Settings > General**, choose the folder for newly received files or restore
+the default `Downloads\Clipboard Bridge`. Files already saved are not moved.
+In **Server mode**, use **Settings > Connection** to set the maximum upload
+size (1–1024 MiB, default 256) and upload inactivity timeout (30–300 seconds,
+default 30). The size also limits ZIP expansion. Raising it increases memory use.
+These settings do not change the Docker server: set its own
+`CLIPBOARD_MAX_UPLOAD_MB` separately when needed.
 - **Send clipboard → server**: uploads whatever you copied (text, an image, or files
   selected in File Explorer). Also bound to `Ctrl+Alt+C` by default.
 - **Receive latest ← server**: puts the latest item back on your clipboard (files are
@@ -292,6 +300,36 @@ was created.
 
 ---
 
+### Ubuntu desktop beta
+
+1. Download the [Ubuntu .deb](https://github.com/Mattboxx/Clipboard-Bridge/releases/download/linux-v0.1.0-preview.1/Clipboard.Bridge.Ubuntu.V0.1.0-preview.1.all.deb).
+2. Open a terminal in your Downloads folder and run:
+
+   ```bash
+   sudo apt install ./Clipboard.Bridge.Ubuntu.V0.1.0-preview.1.all.deb
+   ```
+
+3. Open **Clipboard Bridge** from the applications menu. Enter your existing
+   Docker server or Windows host address, for example `http://192.168.1.20:5088`.
+   For a protected clipboard space, enter credentials in **Connection settings**.
+4. Click **Connect**. For automatic sharing while the app is running, enable
+   **Auto-sync text**. It watches for new text after you enable it; files are manual.
+   Clipboard data is unencrypted over HTTP. Enable syncing only on a trusted host.
+
+While the window is focused, use **Ctrl+Shift+S** to send, **Ctrl+Shift+R** to
+receive and **F5** to refresh. To assign system-wide shortcuts, open your desktop's
+keyboard settings and create custom shortcuts for these commands:
+
+| Action | Command |
+|---|---|
+| Send clipboard | `clipboard-bridge --send` |
+| Receive latest | `clipboard-bridge --receive` |
+| Show or hide the app | `clipboard-bridge --toggle` |
+
+The app must already be running for these commands to work. A desktop may
+limit whether the window can take focus. This beta has no system tray,
+notifications, automatic file sync or server mode.
+
 ## 5. Set up iPhone Shortcuts
 
 ### Mac compatibility
@@ -312,17 +350,25 @@ to each shortcut.
 
 ### Download the ready-made Shortcuts
 
-Both prepared iPhone Shortcuts are included in the
-[Clipboard Bridge 2.0.21 release](https://github.com/Mattboxx/Clipboard-Bridge/releases/tag/2.0.21):
+Open these links on the iPhone or iPad and tap **Add Shortcut**; the server's
+**Connect your devices** page shows the same links as QR codes to scan with the
+iPhone camera:
 
-- [iPhone Load Clipboard - send to the server](https://github.com/Mattboxx/Clipboard-Bridge/releases/download/2.0.21/iPhone.Load.Clipboard.shortcut)
-- [iPhone Download Clipboard - receive the latest item](https://github.com/Mattboxx/Clipboard-Bridge/releases/download/2.0.21/iPhone.Download.Clipboard.shortcut)
+- **[Add Send Clipboard](https://www.icloud.com/shortcuts/586c96eee2724bac9417804e1538ef12)** - send to the server
+- **[Add Receive Clipboard](https://www.icloud.com/shortcuts/26a8fd90afde44c2a2771ec0c90d9090)** - receive the latest item
 
-Open the downloaded files on the iPhone and add them to the Shortcuts app. Edit the
-**Get Contents of URL** action and replace the complete example URL:
+The same signed Shortcuts are also in the repository's
+[Iphone Shortcuts folder](https://github.com/Mattboxx/Clipboard-Bridge/tree/main/Iphone%20Shortcuts)
+as `Load Clipboard.shortcut` (Send) and `Download Clipboard.shortcut` (Receive):
 
-- **Load Clipboard:** `http://SERVER_IP:5088/clipboard`
-- **Download Clipboard:** `http://SERVER_IP:5088/clipboard/latest/raw`
+- [Send Clipboard file - send to the server](https://github.com/Mattboxx/Clipboard-Bridge/raw/main/Iphone%20Shortcuts/Load%20Clipboard.shortcut)
+- [Receive Clipboard file - receive the latest item](https://github.com/Mattboxx/Clipboard-Bridge/raw/main/Iphone%20Shortcuts/Download%20Clipboard.shortcut)
+
+Both Shortcuts ask for the server address while you add them; replace the whole
+example value. The complete URLs are:
+
+- **Send Clipboard:** `http://SERVER_IP:5088/clipboard`
+- **Receive Clipboard:** `http://SERVER_IP:5088/clipboard/latest/raw`
 
 Use the address displayed by Clipboard Bridge in place of `SERVER_IP`. If applicable,
 also add the API token. For an isolated account, append
@@ -334,8 +380,8 @@ To run them without opening the Shortcuts app:
 
 1. Open **Control Center** and tap the **Add (+)** button.
 2. Tap **Add a Control**, select **Shortcut**, and tap **Choose**.
-3. Choose **Load Clipboard**.
-4. Add another Shortcut control and choose **Download Clipboard**.
+3. Choose **Send Clipboard**.
+4. Add another Shortcut control and choose **Receive Clipboard**.
 
 You can now send or receive the latest item from the iPhone's pull-down Control Center.
 Apple documents the same procedure in its
@@ -391,7 +437,7 @@ Clipboard Bridge stores the received content; its upload endpoints do not visit
 URLs or recover an original link from a downloaded page.
 [Apple documents automatic type conversion in Shortcuts](https://support.apple.com/guide/shortcuts/the-content-graph-engine-apd4618db957/ios).
 
-In **Load Clipboard**, keep the URL in **Get Contents of URL** fixed to your
+In **Send Clipboard**, keep the URL in **Get Contents of URL** fixed to your
 Clipboard Bridge host, not the shared Reddit address. Use the URL/Safari branches
 above and send **JSON > text (Text) > text result**, not **File > original input**.
 Do not add **Get Contents of Web Page** or an extra GET to the shared address.
@@ -401,7 +447,7 @@ To diagnose your installed variant, temporarily put **Show Result** immediately
 before the POST and select the outgoing text value. It should show only the link
 (or intended copied text), never HTML or an article. If it already shows HTML,
 inspect the preceding actions or the source app's Share Sheet output. As a quick
-fallback, use the source app's **Copy Link**, then run Load Clipboard on that copied
+fallback, use the source app's **Copy Link**, then run Send Clipboard on that copied
 text. Remove the temporary preview after testing; it can display private content.
 The signed downloads have not been edited or re-signed by this documentation change;
 the change must be applied and tested on the Apple device.
